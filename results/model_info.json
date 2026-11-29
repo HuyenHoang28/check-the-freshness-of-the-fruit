@@ -1,0 +1,16 @@
+{
+  "image_size": [
+    224,
+    224
+  ],
+  "classes": [
+    "freshapples",
+    "freshbanana",
+    "freshoranges",
+    "rottenapples",
+    "rottenbanana",
+    "rottenoranges"
+  ],
+  "test_accuracy": 0.9918457865715027,
+  "preprocessing": "tf.keras.applications.mobilenet_v2.preprocess_input"
+}

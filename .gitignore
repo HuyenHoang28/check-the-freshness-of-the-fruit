@@ -19,7 +19,10 @@ checkpoints/
 # Generated files
 __pycache__/
 *.py[cod]
-results/
+results/*
+!results/best_freshness_model.keras
+!results/class_names.json
+!results/model_info.json
 
 # Notebook checkpoints
 .ipynb_checkpoints/
