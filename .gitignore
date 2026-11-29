@@ -1,0 +1,25 @@
+# Datasets and exported data
+dataset/
+archive/
+*.csv
+*.pickle
+*.npy
+*.npz
+
+# Trained models and checkpoints
+*.model/
+*.h5
+*.keras
+*.pt
+*.pth
+*.pb
+*.tflite
+checkpoints/
+
+# Generated files
+__pycache__/
+*.py[cod]
+results/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
