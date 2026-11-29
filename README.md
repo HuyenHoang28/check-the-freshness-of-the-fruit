@@ -43,3 +43,48 @@ Our model can detect food spoilage in various fruits such as apples, bananas,etc
 For the future aspect, in order to improve the result, we are planning to include temperature sensor, oxygen level measuring device, ammonia detector as well as odour detector.
 
 We will fit all these devices with our machine learning model and sell it to vendors. The whole system will be fully automated. It will scan the foods at real time and predict whether quality of food.
+
+## Chạy nhận diện bằng webcam
+
+### 1. Chuẩn bị môi trường
+
+Yêu cầu Python 3.10 trở lên. Clone repository, sau đó cài các thư viện cần thiết:
+
+```bash
+git clone https://github.com/HuyenHoang28/check-the-freshness-of-the-fruit.git
+cd check-the-freshness-of-the-fruit
+python -m venv .venv
+```
+
+Kích hoạt môi trường ảo trên Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Sau đó cài dependencies:
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 2. Mở webcam và dự đoán
+
+```bash
+python webcam.py
+```
+
+Đặt một quả táo, chuối hoặc cam vào khung vuông ở giữa màn hình. Ứng dụng sẽ hiển thị loại quả, trạng thái `FRESH`/`SPOILED` và độ tin cậy. Nhấn `Q` hoặc `Esc` để thoát.
+
+Mặc định ứng dụng dùng camera có chỉ số `0`. Nếu máy đang dùng camera khác hoặc có camera USB, thử:
+
+```bash
+python webcam.py --camera 1
+```
+
+Model và nhãn mặc định đã có trong repository tại `results/best_freshness_model.keras` và `results/class_names.json`. Có thể thay ngưỡng tin cậy nếu cần, ví dụ:
+
+```bash
+python webcam.py --threshold 0.70
+```
