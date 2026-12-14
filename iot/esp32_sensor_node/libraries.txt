@@ -1,0 +1,6 @@
+# Wokwi Library List
+DHT sensor library
+Adafruit Unified Sensor
+HX711
+LiquidCrystal I2C
+ArduinoJson

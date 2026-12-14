@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "author": "check-the-freshness-of-the-fruit",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -150, "left": 190, "attrs": { "temperature": "27", "humidity": "70" } },
+    { "type": "wokwi-hx711", "id": "hx", "top": 230, "left": 200, "attrs": { "type": "5kg" } },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": -130, "left": -380, "attrs": { "pins": "i2c" } },
+    { "type": "wokwi-potentiometer", "id": "mq135", "top": 200, "left": -260, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "mq3", "top": 200, "left": -140, "attrs": {} },
+    { "type": "wokwi-text", "id": "t1", "top": 290, "left": -270, "attrs": { "text": "MQ-135 (gia lap)" } },
+    { "type": "wokwi-text", "id": "t2", "top": 310, "left": -150, "attrs": { "text": "MQ-3 (gia lap)" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "lcd:GND", "esp:GND.2", "black", [] ],
+    [ "lcd:VCC", "esp:5V", "red", [] ],
+    [ "lcd:SDA", "esp:21", "green", [] ],
+    [ "lcd:SCL", "esp:22", "yellow", [] ],
+
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:4", "blue", [] ],
+
+    [ "hx:VCC", "esp:3V3", "red", [] ],
+    [ "hx:GND", "esp:GND.3", "black", [] ],
+    [ "hx:DT", "esp:16", "purple", [] ],
+    [ "hx:SCK", "esp:17", "orange", [] ],
+
+    [ "mq135:VCC", "esp:3V3", "red", [] ],
+    [ "mq135:GND", "esp:GND.1", "black", [] ],
+    [ "mq135:SIG", "esp:34", "cyan", [] ],
+    [ "mq3:VCC", "esp:3V3", "red", [] ],
+    [ "mq3:GND", "esp:GND.1", "black", [] ],
+    [ "mq3:SIG", "esp:35", "magenta", [] ]
+  ],
+  "dependencies": {}
+}

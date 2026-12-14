@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra độ tươi hoa quả – IoT</title>
+<style>
+  :root { --bg:#f4f5f2; --card:#fff; --ink:#1f2421; --muted:#6b726d; --fresh:#2e8b57; --warn:#d99a1e; --bad:#c0392b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 24px; font-size:20px; font-weight:600; }
+  main { display:grid; grid-template-columns: minmax(300px, 1.2fr) 1fr; gap:16px; padding:0 24px 24px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .cam { position:relative; background:#111; border-radius:8px; overflow:hidden; aspect-ratio:4/3; }
+  .cam img { width:100%; height:100%; object-fit:cover; display:block; }
+  .cam .box { position:absolute; border:3px dashed rgba(255,255,255,.8); border-radius:6px;
+              height:60%; aspect-ratio:1; top:20%; left:50%; transform:translateX(-50%); }
+  .cam .msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#bbb; padding:16px; text-align:center; }
+  .status { font-size:34px; font-weight:700; margin:4px 0; }
+  .score-bar { height:12px; background:#e6e8e4; border-radius:6px; overflow:hidden; margin:8px 0 4px; }
+  .score-bar div { height:100%; width:0; transition:width .4s, background .4s; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px; }
+  .metric { background:var(--bg); border-radius:8px; padding:10px; }
+  .metric b { display:block; font-size:22px; }
+  .metric span { font-size:12px; color:var(--muted); }
+  .muted { color:var(--muted); font-size:13px; }
+  ul { padding-left:18px; margin:8px 0; }
+  li { color:var(--warn); font-size:14px; }
+  button { margin-top:12px; padding:10px 16px; border:0; border-radius:8px; background:var(--ink); color:#fff; font-size:14px; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  td { padding:3px 0; } td:last-child { text-align:right; }
+</style>
+</head>
+<body>
+<header>🍎 Hệ thống IoT kiểm tra độ tươi hoa quả</header>
+<main>
+  <section class="card">
+    <div class="cam">
+      <img id="cam" alt="">
+      <div class="box"></div>
+      <div class="msg" id="camMsg">Đang chờ ảnh từ camera…</div>
+    </div>
+    <p class="muted">Đặt quả vào khung vuông ở giữa. Model nhận diện: táo, chuối, cam.</p>
+    <table id="probs"></table>
+  </section>
+
+  <section class="card">
+    <div class="muted">Kết luận</div>
+    <div class="status" id="status">–</div>
+    <div class="score-bar"><div id="bar"></div></div>
+    <div class="muted" id="scoreText">Điểm hỏng: –</div>
+
+    <div class="grid">
+      <div class="metric"><b id="temp">–</b><span>Nhiệt độ (°C)</span></div>
+      <div class="metric"><b id="hum">–</b><span>Độ ẩm (%)</span></div>
+      <div class="metric"><b id="weight">–</b><span>Khối lượng (g)</span></div>
+      <div class="metric"><b id="mq135">–</b><span>MQ-135 (NH₃/VOC)</span></div>
+      <div class="metric"><b id="mq3">–</b><span>MQ-3 (ethanol)</span></div>
+      <div class="metric"><b id="img">–</b><span>AI ảnh: xác suất hỏng</span></div>
+    </div>
+
+    <ul id="warnings"></ul>
+    <div class="muted" id="conn"></div>
+    <button onclick="calibrate()">Hiệu chuẩn (đặt quả TƯƠI lên cân rồi bấm)</button>
+    <div class="muted" id="calib"></div>
+  </section>
+</main>
+
+<script>
+const STATUS = {
+  FRESH:   ["TƯƠI", "var(--fresh)"],
+  WARNING: ["SẮP HỎNG", "var(--warn)"],
+  SPOILED: ["ĐÃ HỎNG", "var(--bad)"],
+  NO_FRUIT:["Chưa đặt quả", "var(--muted)"],
+  UNKNOWN: ["Chưa đủ dữ liệu", "var(--muted)"],
+};
+const fmt = (v, d = 0) => (v === null || v === undefined) ? "–" : Number(v).toFixed(d);
+const $ = id => document.getElementById(id);
+
+async function refresh() {
+  try {
+    const r = await (await fetch("/api/status")).json();
+    const [text, color] = STATUS[r.status] || ["–", "var(--muted)"];
+    const fruit = { Apple: "Táo", Banana: "Chuối", Orange: "Cam" }[r.image.fruit] || "";
+    $("status").textContent = (fruit && r.status !== "NO_FRUIT" ? fruit + " – " : "") + text;
+    $("status").style.color = color;
+    $("bar").style.width = r.score === null ? "0" : (r.score * 100) + "%";
+    $("bar").style.background = color;
+    $("scoreText").textContent = "Điểm hỏng: " + (r.score === null ? "–" : (r.score * 100).toFixed(0) + "%")
+      + "  (" + Object.entries(r.parts).map(([k, v]) => ({image:"ảnh", gas:"khí", weight:"khối lượng"}[k]) + " " + (v*100).toFixed(0) + "%").join(", ") + ")";
+
+    const s = r.sensor;
+    $("temp").textContent = fmt(s.temp, 1);
+    $("hum").textContent = fmt(s.hum);
+    $("weight").textContent = fmt(s.weight);
+    $("mq135").textContent = fmt(s.mq135);
+    $("mq3").textContent = fmt(s.mq3);
+    $("img").textContent = r.image.p_rotten === undefined ? "–" : (r.image.p_rotten * 100).toFixed(0) + "%";
+
+    $("warnings").innerHTML = r.warnings.map(w => `<li>${w}</li>`).join("");
+    $("conn").textContent = (r.sensor_age === null ? "Chưa nhận dữ liệu từ ESP32. " :
+      (r.sensor_age > 15 ? `⚠ ESP32 mất kết nối ${r.sensor_age.toFixed(0)}s. ` : "ESP32: đang kết nối. "))
+      + (r.cam_error ? "Camera lỗi: " + r.cam_error : "");
+    $("calib").textContent = r.calibration.time ? `Đã hiệu chuẩn lúc ${r.calibration.time} (khối lượng ban đầu ${fmt(r.calibration.weight0)} g)` : "";
+
+    if (r.image.probs) {
+      $("cam").src = "/latest.jpg?t=" + Date.now();
+      $("camMsg").style.display = "none";
+      $("probs").innerHTML = Object.entries(r.image.probs).sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `<tr><td>${k}</td><td>${(v * 100).toFixed(1)}%</td></tr>`).join("");
+    } else {
+      $("camMsg").style.display = "flex";
+    }
+  } catch (e) {
+    $("conn").textContent = "Không kết nối được server.";
+  }
+}
+
+async function calibrate() {
+  const r = await (await fetch("/api/calibrate", { method: "POST" })).json();
+  alert(r.ok ? "Đã hiệu chuẩn mức khí nền và khối lượng ban đầu." : r.error);
+  refresh();
+}
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

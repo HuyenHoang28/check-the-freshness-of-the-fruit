@@ -26,3 +26,9 @@ results/*
 
 # Notebook checkpoints
 .ipynb_checkpoints/
+
+# IoT runtime files
+iot_calibration.json
+iot_log.csv
+captures/
+server.log

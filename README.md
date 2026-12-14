@@ -88,3 +88,19 @@ Model và nhãn mặc định đã có trong repository tại `results/best_fres
 ```bash
 python webcam.py --threshold 0.70
 ```
+
+## Hệ thống IoT (ESP32 + cảm biến + ESP32-CAM)
+
+Kết hợp ảnh (model CNN), khí (MQ-135, MQ-3), khối lượng (loadcell + HX711) và nhiệt độ/độ ẩm (DHT22) để kết luận quả TƯƠI / SẮP HỎNG / ĐÃ HỎNG, hiện trên dashboard, LCD và OLED.
+
+- Sơ đồ mạch, bảng nối chân, cầu chia áp, các lỗi thường gặp: [`iot/SO_DO_MACH.md`](iot/SO_DO_MACH.md)
+- Hướng dẫn đầy đủ (mô phỏng Wokwi, nạp code, hiệu chuẩn, cách tính điểm hỏng): [`iot/HUONG_DAN_IOT.md`](iot/HUONG_DAN_IOT.md)
+
+```bash
+pip install -r requirements.txt
+python iot_server.py --cam http://<IP-ESP32-CAM> --flash   # dashboard: http://localhost:8000
+python iot_server.py --webcam 0                            # hoặc dùng webcam laptop
+python iot_server.py --no-cam                              # chỉ dùng cảm biến
+```
+
+Trước khi nạp code cho ESP32, nhớ điền WiFi và IP laptop trong file `.ino` (đừng commit mật khẩu WiFi thật).
