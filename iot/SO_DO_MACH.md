@@ -16,6 +16,12 @@ flowchart LR
 
 > Chỉ **một** board được gửi dữ liệu cảm biến lên `/api/sensor` (server giữ một bản dữ liệu duy nhất). Vì vậy ESP32-CAM dùng sketch `esp32_cam_capture` (chỉ chụp ảnh). Hai sketch còn lại (`esp32_cam_all_in_one`, `esp32_cam_voc`) dành cho cách lắp tất cả vào một board ESP32-CAM, **không dùng cùng lúc** với DevKit.
 
+## Sơ đồ đi dây board cảm biến
+
+![Sơ đồ đi dây](images/so_do_day.svg)
+
+Bảng nối từng chân ở Bước 2 bên dưới.
+
 ## Linh kiện
 
 ESP32 DevKit, ESP32-CAM kèm đế MB, LCD1602 I2C, màn OLED SSD1306 128x64 I2C (tuỳ chọn), DHT22, HX711, loadcell, MQ-135, MQ-3, 4 điện trở 10 kΩ và 2 điện trở 20 kΩ (hoặc 4 điện trở 10 kΩ nữa), breadboard, dây cắm.
